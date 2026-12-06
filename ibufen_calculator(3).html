@@ -1,0 +1,44 @@
+<!DOCTYPE html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Расчет дозы ИБУФЕН/ИБУФЕН ФОРТЕ</title>
+<style>body{font-family:Arial;max-width:640px;margin:20px auto;padding:0 12px;color:#14325c}
+h1{font-size:22px}label{display:block;margin:12px 0 4px;font-weight:bold}
+input{padding:8px;font-size:16px;width:100%;box-sizing:border-box}
+button{margin-top:16px;padding:12px;width:100%;font-size:17px;background:#14325c;color:#fff;border:0;border-radius:8px}
+.card{margin-top:14px;padding:14px;border-radius:10px;background:#fff0f2;border-left:6px solid #e0506a}
+.card.f{background:#fff4e6;border-color:#ee8420}.warn{background:#fff3cd;border-color:#d39e00}
+.kg{background:#e8f0fb;border-color:#14325c}
+.res{font-weight:bold;font-size:18px}
+small{color:#555}</style>
+<h1>Расчет дозы ИБУФЕН/ИБУФЕН ФОРТЕ</h1>
+<div class="card kg"><b>Дозировка на 1 кг массы тела (из инструкции)</b><br>
+<b>Разовая доза: 5–10 мг на 1 кг</b> (3–4 раза в сутки).<br>
+Суточная доза: 20–30 мг на 1 кг, не более 30 мг/кг.<br>
+Интервал между приёмами 6–8 ч (минимум 4 ч).<br>
+Ибуфен 100 мг/5 мл: <b>0,25–0,5 мл на 1 кг</b>.<br>
+Ибуфен Форте 200 мг/5 мл: <b>0,125–0,25 мл на 1 кг</b>.</div>
+<label>Вес ребёнка, кг</label><input id="wt" type="number" min="0" step="any" value="18">
+<button onclick="calc()">Рассчитать</button><div id="out"></div>
+<p><small>Расчёт по массе тела по таблице из инструкции. Если вес между строками таблицы, берётся меньшая доза. Ибуфен 100 мг/5 мл — с 3 месяцев; Ибуфен Форте 200 мг/5 мл — для детей 21–40 кг (7–12 лет). Без назначения врача: не более 3 дней при лихорадке, 5 дней при боли. Не заменяет консультацию врача.</small></p>
+<script>
+const T=[{n:"5–7,6 кг",w0:5,d:2.5,k:3},
+{n:"7,7–9 кг",w0:7.7,d:2.5,k:4},
+{n:"10–16 кг",w0:10,d:5,k:3},
+{n:"17–20 кг",w0:17,d:7.5,k:3},
+{n:"21–30 кг",w0:21,d:10,k:3},
+{n:"31–40 кг",w0:31,d:15,k:3}];
+const f1=x=>(Math.round(x*10)/10).toString().replace('.',',');
+function calc(){
+const w=+document.getElementById('wt').value,o=document.getElementById('out');
+if(!(w>0)){o.innerHTML='<div class="card warn">Введите вес.</div>';return}
+if(w<5){o.innerHTML='<div class="card warn">Вес меньше 5 кг: только по назначению врача.</div>';return}
+if(w>40){o.innerHTML='<div class="card warn">Вес больше 40 кг: расчёт по детской таблице невозможен, обратитесь к врачу.</div>';return}
+let i=0;T.forEach((t,j)=>{if(w>=t.w0)i=j});
+const t=T[i],day=t.d*t.k,mg=t.d*20,mgk=mg/w,dayk=mg*t.k/w;
+let h='<div class="card"><b>Ибуфен 100 мг/5 мл</b> (строка таблицы: '+t.n+')<br><span class="res">Разовая доза: '+t.d+' мл ('+mg+' мг)</span><br><span class="res">Максимальная в сутки: '+day+' мл ('+mg*t.k+' мг)</span><br>Приёмов в сутки: не более '+t.k+'</div>';
+h+='<div class="card kg">Для веса '+w+' кг: разовая доза '+mg+' мг = <b>'+f1(mgk)+' мг/кг</b> (норма 5–10); суточная '+f1(dayk)+' мг/кг (не более 30).</div>';
+if(mgk>10||dayk>30)h+='<div class="card warn">Доза по таблице превышает допустимую на 1 кг массы тела. Уточните у врача.</div>';
+else if(mgk<5)h+='<div class="card warn">Доза по таблице меньше 5 мг/кг. Уточните у врача.</div>';
+if(i>=4){const f=t.d/2;h+='<div class="card f"><b>Ибуфен Форте 200 мг/5 мл</b><br><span class="res">Разовая доза: '+f+' мл ('+mg+' мг)</span><br><span class="res">Максимальная в сутки: '+f*3+' мл ('+mg*3+' мг)</span><br>Приёмов в сутки: не более 3</div>'}
+else h+='<div class="card warn">Ибуфен Форте — для детей 21–40 кг (7–12 лет). Здесь подходит только Ибуфен 100 мг/5 мл.</div>';
+o.innerHTML=h}
+</script>
